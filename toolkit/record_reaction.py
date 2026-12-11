@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 record_reaction.py - parse a persona's raw KEY: value reaction text (as produced per the
 format build_persona_prompt.py asks for) and record it into that persona's living_reference.md:

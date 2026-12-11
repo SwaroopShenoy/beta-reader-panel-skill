@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 select_panel.py - randomly pick 2-3 beta-reader personas for a manuscript and set up
 their isolated living-reference files. Safe to re-run: if a panel already exists for this

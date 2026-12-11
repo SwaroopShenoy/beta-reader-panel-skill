@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 build_persona_prompt.py - assemble everything one persona needs to react to one chapter into
 a single plain-text bundle: persona card + their trimmed reading history + the chapter text +

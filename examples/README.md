@@ -1,4 +1,4 @@
-﻿# Examples
+# Examples
 
 `sample-output/` shows what the skill writes next to a manuscript, produced by running the real scripts on the
 fictional novel *The Lantern Keeper* (the example project shipped with manuscript-editor) using the canned

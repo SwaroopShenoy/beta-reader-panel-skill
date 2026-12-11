@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 build_analyst_prompt.py - assemble everything the lightweight "analyst" mode needs to review
 one chapter into a single plain-text bundle: running notes + trimmed chapter-log history + the

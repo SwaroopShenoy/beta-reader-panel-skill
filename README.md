@@ -40,7 +40,7 @@ Your manuscript can be a [novelWriter](https://novelwriter.io) project folder or
 Install manuscript-editor first, then this skill, into your Claude Code skills folder:
 
 ```
-git clone <repository-url> ~/.claude/skills/beta-reader-panel
+git clone https://github.com/SwaroopShenoy/beta-reader-panel-skill.git ~/.claude/skills/beta-reader-panel
 ```
 
 On Windows PowerShell, use `$env:USERPROFILE\.claude\skills\beta-reader-panel` as the target. Claude Code
@@ -117,9 +117,17 @@ The tests run the scripts on a small fictional project and need no network and n
 
 ## Companion skill
 
-[manuscript-editor](<manuscript-editor-repository-url>): safe, chapter-by-chapter line editing for novelWriter
+[manuscript-editor](https://github.com/SwaroopShenoy/manuscript-editor-skill): safe, chapter-by-chapter line editing for novelWriter
 and Markdown manuscripts.
+
+## Author
+
+Created and maintained by [Swaroop Shenoy](https://github.com/SwaroopShenoy). Issues and pull requests are welcome at <https://github.com/SwaroopShenoy/beta-reader-panel-skill>.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+*beta-reader-panel by Swaroop Shenoy, MIT licensed.*

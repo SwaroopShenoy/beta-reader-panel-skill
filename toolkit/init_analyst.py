@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 init_analyst.py - set up the lightweight "analyst" mode's living_reference.md for a manuscript.
 Safe to re-run: if it already exists, just reports the path instead of overwriting it. No

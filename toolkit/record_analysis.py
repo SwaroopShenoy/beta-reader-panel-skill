@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
 """
 record_analysis.py - parse the analyst mode's raw KEY: value output (per build_analyst_prompt.py's
 format) and record it into _story_analysis/living_reference.md: appends a new chapter-log entry,
