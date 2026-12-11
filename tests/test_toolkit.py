@@ -1,5 +1,5 @@
 # Author: Swaroop Shenoy (https://github.com/SwaroopShenoy) - MIT License
-﻿"""Smoke tests for beta-reader-panel. Standard library only; needs manuscript-editor installed
+"""Smoke tests for beta-reader-panel. Standard library only; needs manuscript-editor installed
 (or NW_TOOL_PATH set) because the prompt builders read chapters through its nw_tool.py."""
 import os
 import shutil

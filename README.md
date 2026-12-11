@@ -100,6 +100,14 @@ never mentions the others. Analyst mode has only one voice, so it runs directly 
 Each card in `toolkit/personas/` is a short Markdown file. Edit them or add your own and extend the roster in
 `select_panel.py`.
 
+## Using with other models and agents
+
+The scripts never call a model. They build a text bundle and parse a plain `KEY: value` reply, so any LLM can play
+the reader or analyst: paste the bundle into it, save its reply to a file, and run the matching `record_*.py`
+script. In panel mode, use a separate session per reader to keep them isolated. The `preferred_model` field on each
+persona card (`haiku`, `sonnet`, `opus`) is only a small / mid / strongest capability hint, so map it to whatever
+your provider offers. `SKILL.md` is written for Claude Code, but its steps are ordinary shell commands.
+
 ## Limitations
 
 - Reactions are simulated readers, not real ones. Treat them as a mirror for pacing, clarity and tone, not as
