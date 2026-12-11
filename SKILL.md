@@ -1,6 +1,6 @@
 ---
 name: beta-reader-panel
-description: Reviews the user's manuscripts chapter by chapter, in one of two modes. Lightweight/analyst mode (the default): a single continuously-updated story analysis — story type, detailed chapter summary, writing quality + rating, characters/relationships — no personas, no panel setup. Panel mode: 2-3 distinct in-character beta readers (randomly picked from an 11-persona roster spanning teens, young-adult, adult, middle-aged, older, genre-superfan, casual, and craft-critic readers), each reviewed by its own subagent for genuine context isolation so none of them bias each other. Use when the user wants a chapter summary/quality read, beta-reader reactions, reader feedback, or "what would readers think" on a chapter/manuscript — as opposed to the manuscript-editor skill, which does line-editing/copyediting, not reading/reviewing.
+description: Reviews a novelist's manuscript chapter by chapter, in one of two modes. Lightweight/analyst mode (the default): a single continuously-updated story analysis — story type, detailed chapter summary, writing quality + rating, characters/relationships — no personas, no panel setup. Panel mode: 2-3 distinct in-character beta readers (randomly picked from an 11-persona roster spanning teens, young-adult, adult, middle-aged, older, genre-superfan, casual, and craft-critic readers), each reviewed by its own subagent for genuine context isolation so none of them bias each other. Use when the user wants a chapter summary/quality read, beta-reader reactions, reader feedback, or "what would readers think" on a chapter/manuscript — as opposed to the manuscript-editor skill, which does line-editing/copyediting, not reading/reviewing.
 ---
 
 # Beta reader panel
@@ -37,12 +37,14 @@ reading chapters and the general "mechanical work in Python, one LLM step, paste
 approach. Don't let analyst-mode logic leak into panel mode's subagent-spawning steps or vice
 versa; the rest of this document keeps them under clearly separate headers for that reason.
 
+`<skill_dir>` below means the folder containing this SKILL.md (e.g. `~/.claude/skills/beta-reader-panel`). Commands use forward slashes, which work on every OS; needs Python 3.9+ and the `manuscript-editor` skill installed.
+
 Toolkit lives in this skill's own folder. Analyst mode: `toolkit/init_analyst.py`,
 `toolkit/analyst_reference_template.md`, `toolkit/build_analyst_prompt.py`,
 `toolkit/record_analysis.py`. Panel mode: `toolkit/select_panel.py`, `toolkit/personas/*.md`,
 `toolkit/living_reference_template.md`, `toolkit/build_persona_prompt.py`,
 `toolkit/record_reaction.py`. Reads manuscripts using the `manuscript-editor` skill's
-`nw_tool.py` (`$env:USERPROFILE\.claude\skills\manuscript-editor\toolkit\nw_tool.py`) — this
+`nw_tool.py` (found automatically in the sibling `manuscript-editor` folder or `~/.claude/skills/manuscript-editor`; override with the `NW_TOOL_PATH` environment variable) — this
 skill never writes back to the manuscript itself, only reads chapters.
 
 **Token/tool-agnosticism note (panel mode):** `build_persona_prompt.py` and `record_reaction.py`
@@ -63,7 +65,7 @@ problem is *why panel mode needs it anyway* — real isolation is worth ~45k tok
 per fresh chapter. **Analyst mode has no such need** (see below) and skips the subagent
 entirely, which is where most of this problem simply doesn't apply.
 
-## Cold start: ready to review by the user's 2nd message
+## Cold start: ready to review by the author's 2nd message
 
 When this skill is invoked without a manuscript already established in the conversation, the
 whole setup has to fit in one round trip — don't turn this into a multi-question intake form.
@@ -72,7 +74,7 @@ whole setup has to fit in one round trip — don't turn this into a multi-questi
    the novelWriter project folder, or to the flat `.md` file). If you already know this from
    context — the user named a project you have memory of, or one was just discussed — skip the
    question entirely and treat it as already answered; don't ask something you can already infer.
-   If you're aware of a known manuscripts folder for this user, glance at it and offer a short
+   If you already know the author's manuscripts folder, glance at it and offer a short
    list of likely candidates rather than a blank "where is it?" — faster to answer than free text.
    Don't ask which mode in this same message unless the user's phrasing is genuinely ambiguous
    (see "Picking a mode" below) — defaulting silently to analyst mode is fine and faster.
@@ -142,7 +144,7 @@ windows instead of one context pretending to be several people.
 1. **Build each persona's bundle** (mechanical, no tokens, and now fast — no subprocess left in
    this step):
    ```
-   python toolkit\build_persona_prompt.py <persona_slug> <review_root> <chapter_source> <chapter_ref> --chapter-file <scratch>\chapter.txt --out <scratch>\<slug>_bundle.txt
+   python "<skill_dir>/toolkit/build_persona_prompt.py" <persona_slug> <review_root> <chapter_source> <chapter_ref> --chapter-file <scratch>\chapter.txt --out <scratch>\<slug>_bundle.txt
    ```
    `review_root` is the folder holding `_beta_reviews/` (the novelWriter project dir, or the
    folder containing a flat manuscript). `--chapter-file` points at the shared file from step 0
@@ -184,7 +186,7 @@ windows instead of one context pretending to be several people.
 
 3. **Record the result** (mechanical, no tokens):
    ```
-   python toolkit\record_reaction.py <persona_slug> <review_root> "<label from step 1's .label file>" <scratch>\<slug>_reaction.txt
+   python "<skill_dir>/toolkit/record_reaction.py" <persona_slug> <review_root> "<label from step 1's .label file>" <scratch>\<slug>_reaction.txt
    ```
    where `<slug>_reaction.txt` holds the raw `KEY: value` text the subagent returned. This
    parses it and updates that persona's `living_reference.md` — both the new chapter-log entry
@@ -232,7 +234,7 @@ where there's no batch to amortize across.
 
 Run the initializer — safe to re-run, it's a no-op if the reference already exists:
 ```
-python $env:USERPROFILE\.claude\skills\beta-reader-panel\toolkit\init_analyst.py <manuscript_dir>
+python "<skill_dir>/toolkit/init_analyst.py" <manuscript_dir>
 ```
 This creates `_story_analysis/living_reference.md` from the template. There's no roster, no
 random pick, nothing to lock in — just the one file that gets updated every chapter.
@@ -250,7 +252,7 @@ happen off to the side) — that's a real but unusual tradeoff, not the normal p
 1. Fetch the chapter (`nw_tool.py get`/`flat-get`) into a scratch file, same as panel mode.
 2. Build the bundle:
    ```
-   python toolkit\build_analyst_prompt.py <review_root> <chapter_source> <chapter_ref> --chapter-file <scratch>\chapter.txt --out <scratch>\analysis_bundle.txt
+   python "<skill_dir>/toolkit/build_analyst_prompt.py" <review_root> <chapter_source> <chapter_ref> --chapter-file <scratch>\chapter.txt --out <scratch>\analysis_bundle.txt
    ```
    Always the full bundle — there's no fresh-spawn-vs-continuing distinction to manage once
    there's no subagent; your own conversation already carries everything from earlier chapters
@@ -264,7 +266,7 @@ happen off to the side) — that's a real but unusual tradeoff, not the normal p
    it the same way it always has.
 4. Record the result (mechanical, no tokens):
    ```
-   python toolkit\record_analysis.py <review_root> "<label from step 2's .label file>" <scratch>\analysis_output.txt
+   python "<skill_dir>/toolkit/record_analysis.py" <review_root> "<label from step 2's .label file>" <scratch>\analysis_output.txt
    ```
    `record_analysis.py` also rebuilds "Running notes" from scratch each time by scanning every
    `#### Characters & relationships` and `#### Rating` block already in the chapter log plus the
@@ -281,8 +283,8 @@ happen off to the side) — that's a real but unusual tradeoff, not the normal p
 
 Panel mode's `--history` default of 8 exists to keep a subagent's bundle small, because a fresh
 subagent spawn already costs ~45k tokens and every extra chapter of full history stacks on top
-of that. Analyst mode has no subagent tax to protect against, and the user's manuscripts run
-~30ish chapters max per book — so digesting anything down to a title+rating line risks losing a
+of that. Analyst mode has no subagent tax to protect against, and a typical novel runs
+about 30-60 chapters — so digesting anything down to a title+rating line risks losing a
 payoff or callback to an early chapter's specific beats for essentially no savings that matter
 at this scale. Default to `--history 30` (i.e. full detail for the whole book) and only pass a
 smaller number by hand for an unusually long manuscript where the full chapter log would
@@ -345,7 +347,7 @@ separate compiled file needed unless asked.
 
 Run the panel selector — safe to re-run, it won't re-roll an existing panel:
 ```
-python $env:USERPROFILE\.claude\skills\beta-reader-panel\toolkit\select_panel.py <manuscript_dir>
+python "<skill_dir>/toolkit/select_panel.py" <manuscript_dir>
 ```
 This picks 2 or 3 personas at random from the 11-persona roster (run `select_panel.py --list`
 to print slug/name/label for all of them without touching any manuscript), records the pick in

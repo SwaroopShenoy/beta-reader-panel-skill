@@ -50,13 +50,27 @@ MIN_CHAPTER_CHARS = 50
 
 TOOLKIT_DIR = Path(__file__).parent
 PERSONAS_DIR = TOOLKIT_DIR / "personas"
-NW_TOOL_PATH = Path(
-    os.environ.get(
-        "NW_TOOL_PATH",
-        Path(os.environ.get("USERPROFILE", str(Path.home())))
-        / ".claude" / "skills" / "manuscript-editor" / "toolkit" / "nw_tool.py",
-    )
-)
+def _find_nw_tool():
+    """Locate manuscript-editor's nw_tool.py: $NW_TOOL_PATH, a sibling skill folder, then ~/.claude/skills."""
+    env = os.environ.get("NW_TOOL_PATH")
+    if env:
+        return Path(env)
+    rel = Path("manuscript-editor") / "toolkit" / "nw_tool.py"
+    for base in (TOOLKIT_DIR.parent.parent, Path.home() / ".claude" / "skills"):
+        if (base / rel).is_file():
+            return base / rel
+    return Path.home() / ".claude" / "skills" / rel  # missing; callers report a clear error
+
+
+NW_TOOL_PATH = _find_nw_tool()
+
+
+def _require_nw_tool():
+    if not NW_TOOL_PATH.is_file():
+        sys.exit(
+            f"Cannot find manuscript-editor's nw_tool.py (looked at {NW_TOOL_PATH}).\n"
+            "Install the manuscript-editor skill next to this one, or set NW_TOOL_PATH to the file."
+        )
 
 INSTRUCTIONS = """\
 === INSTRUCTIONS ===
@@ -138,6 +152,7 @@ def extract_chapter_label(chapter_text: str, fallback: str) -> str:
 
 def fetch_chapter(chapter_source: str, chapter_ref: str) -> str:
     src = Path(chapter_source)
+    _require_nw_tool()
     if src.is_dir():
         cmd = [sys.executable, str(NW_TOOL_PATH), "get", str(src), chapter_ref]
     elif src.is_file():
